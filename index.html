@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<base target="_blank">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>安全帽社群雷達</title>
+<style>
+  :root {
+    --bg: #f4f5f7; --card: #ffffff; --text: #1d2129; --muted: #6b7280; --line: #e5e7eb;
+    --accent: #d9480f; --accent-soft: #fff1e8; --chip: #eef0f3;
+    --yt: #e62117; --ptt: #2563eb; --news: #0f766e;
+    --push-hot: #dc2626; --push-warm: #ca8a04; --push-mild: #16a34a;
+    --shadow: 0 1px 2px rgba(0,0,0,.06), 0 2px 8px rgba(0,0,0,.04);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #111317; --card: #1b1e24; --text: #e8eaed; --muted: #9aa0a8; --line: #2b2f37;
+      --accent: #ff8a4c; --accent-soft: #3a2418; --chip: #262a31;
+      --shadow: 0 1px 2px rgba(0,0,0,.4);
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 15px/1.55 -apple-system, "Segoe UI", "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
+  a { color: inherit; text-decoration: none; }
+  header { position: sticky; top: 0; z-index: 5; background: var(--bg);
+    border-bottom: 1px solid var(--line); }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 16px; }
+  .top { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; padding: 14px 0 8px; }
+  h1 { font-size: 20px; margin: 0; letter-spacing: .5px; }
+  .sub { color: var(--muted); font-size: 13px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding-bottom: 12px; }
+  .seg { display: inline-flex; background: var(--chip); border-radius: 999px; padding: 3px; overflow-x: auto; max-width: 100%; }
+  .seg button { border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 14px;
+    padding: 5px 12px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
+  .seg button.on { background: var(--card); color: var(--text); font-weight: 600; box-shadow: var(--shadow); }
+  .seg button .n { font-size: 12px; color: var(--muted); margin-left: 3px; }
+  select, input[type=search] { font: inherit; font-size: 14px; color: var(--text); background: var(--card);
+    border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; }
+  input[type=search] { flex: 1 1 180px; min-width: 0; }
+  main { padding: 16px 0 40px; }
+  .grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+  .card { background: var(--card); border-radius: 12px; box-shadow: var(--shadow); overflow: hidden;
+    display: flex; flex-direction: column; border: 1px solid var(--line); transition: transform .12s; }
+  .card:hover { transform: translateY(-2px); }
+  .thumb { position: relative; aspect-ratio: 16/9; background: #000; }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .thumb .play { position: absolute; right: 8px; bottom: 8px; background: rgba(0,0,0,.75); color: #fff;
+    font-size: 12px; padding: 2px 8px; border-radius: 4px; }
+  .body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+  .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+  .tag { font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 4px; color: #fff; }
+  .tag.YouTube { background: var(--yt); } .tag.PTT { background: var(--ptt); } .tag.新聞 { background: var(--news); }
+  .new { font-size: 11px; font-weight: 700; color: var(--accent); background: var(--accent-soft);
+    padding: 1px 6px; border-radius: 4px; }
+  .title { font-size: 16px; font-weight: 600; line-height: 1.45; margin: 2px 0;
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .card:hover .title { color: var(--accent); }
+  .stats { display: flex; gap: 14px; font-size: 13px; color: var(--text); margin-top: auto; padding-top: 4px; }
+  .stats b { font-variant-numeric: tabular-nums; }
+  .stats span { color: var(--muted); }
+  .kw { display: flex; gap: 4px; flex-wrap: wrap; }
+  .kw i { font-style: normal; font-size: 11px; background: var(--chip); color: var(--muted); padding: 0 6px; border-radius: 4px; }
+  .push { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .push.hot { color: var(--push-hot); } .push.warm { color: var(--push-warm); } .push.mild { color: var(--push-mild); }
+  .empty { text-align: center; color: var(--muted); padding: 60px 0; }
+  footer { color: var(--muted); font-size: 12px; padding: 0 0 32px; line-height: 1.7; }
+  @media (max-width: 640px) {
+    .grid { grid-template-columns: 1fr; gap: 10px; }
+    .controls select { flex: 1 1 auto; }
+    /* 手機：縮圖放左邊，清單比較緊湊 */
+    .card { flex-direction: row; }
+    .thumb { flex: 0 0 132px; aspect-ratio: auto; align-self: stretch; min-height: 80px; }
+    .thumb .play { right: 4px; bottom: 4px; font-size: 10px; padding: 1px 5px; }
+    .body { padding: 10px 12px; gap: 4px; }
+    .title { font-size: 15px; }
+    .stats { gap: 10px; font-size: 12px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <h1>🪖 安全帽社群雷達</h1>
+      <span class="sub" id="sub"></span>
+    </div>
+    <div class="controls">
+      <div class="seg" id="src"></div>
+      <select id="period" aria-label="時間範圍">
+        <option value="latest">最新一批收錄</option>
+        <option value="7" selected>近 7 天發布</option>
+        <option value="30">近 30 天發布</option>
+        <option value="all">全部</option>
+      </select>
+      <select id="sort" aria-label="排序">
+        <option value="auto">排序：自動</option>
+        <option value="time">最新發布</option>
+        <option value="heat">互動數高→低</option>
+      </select>
+      <input type="search" id="q" placeholder="搜尋標題、頻道、關鍵字">
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" hidden>這個條件下沒有資料</div>
+</main>
+<footer class="wrap">
+  網頁產生時間：<span id="built">2026-12-08 06:13</span>。資料來源：YouTube Data API、PTT、Google 新聞。標題、發文時間與互動數皆為來源原始資料，未經 AI 產生或改寫；互動數為收錄當下的數字。
+  「自動」排序：YouTube 依觀看數、PTT 依推文數、新聞與全部依發布時間。
+</footer>
+
+<script>
+const ITEMS = [{"collected": "2026-12-08 05:10", "source": "新聞", "channel": "三立新聞", "title": "年底守荷包！機車族5個日常行為竟違規　等紅燈穿雨衣也上榜", "url": "https://news.google.com/rss/articles/CBMiSEFVX3lxTE5vZEpILXZvRlBWVFRRSnZaSW1JVU1ndjNtM1B6WEctNW5kWHROZnIwcWlBQkd0R0FMOWVxWldsU2pvUVVyNlZTYtIBTEFVX3lxTE12SnNHUkVSUW10UGUxVzNDRFVzSFlKcnhQX2J6Njc2eF92SmRTTlIyZ2tEbnE3dXZoS2h3clM5ZkVJZXV1bUhJWU8wWGI?oc=5", "published": "2026-12-07 12:38", "author": "", "views": null, "likes": null, "dislikes": null, "comments": null, "matched": "雨衣", "key": "news:CBMiSEFVX3lxTE5vZEpILXZvRlBWVFRRSnZaSW1JVU1ndjNtM1B6WEctNW5kWHROZnIwcWlBQkd0R0FMOWVxWldsU2pvUVVyNlZTYtIBTEFVX3lxTE12SnNHUkVSUW10UGUxVzNDRFVzSFlKcnhQX2J6Njc2eF92SmRTTlIyZ2tEbnE3dXZoS2h3clM5ZkVJZXV1bUhJWU8wWGI"}, {"collected": "2026-12-08 05:10", "source": "新聞", "channel": "LINE TODAY", "title": "伊朗女性機車考照解禁 安全帽下仍須戴頭巾 | CTWANT", "url": "https://news.google.com/rss/articles/CBMic0FVX3lxTFBQckl5emFtZmpHNUhzWWFaaWl6WTQ2ekMyR3FrbVVXMGtEeEhER1VadDFQMG5XcHZGbm9tNTc5ZkFmRzU0UThlamliS09KSnVVc0hTZDBrQnRfZkxoNVhYX1JBT0FSSHQ4UWo5LTFwRHNKTFk?oc=5", "published": "2026-12-07 09:25", "author": "", "views": null, "likes": null, "dislikes": null, "comments": null, "matched": "安全帽", "key": "news:CBMic0FVX3lxTFBQckl5emFtZmpHNUhzWWFaaWl6WTQ2ekMyR3FrbVVXMGtEeEhER1VadDFQMG5XcHZGbm9tNTc5ZkFmRzU0UThlamliS09KSnVVc0hTZDBrQnRfZkxoNVhYX1JBT0FSSHQ4UWo5LTFwRHNKTFk"}, {"collected": "2026-12-08 05:10", "source": "新聞", "channel": "CTWANT", "title": "伊朗女性機車考照解禁　安全帽下仍須戴頭巾 | 國際 | CTWANT", "url": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE9fY0Q1MzN5cjJ2SzMyYUFob0RpMFJoZms2ZVp0T3ZnS3E2VS1oQkxtalVMdlZTNDdtRk40OG41TkUtU1kxLVFmSDZHOUZMM1HSAVRBVV95cUxNWGxaS3Q3bV83dFE2VkdrWENHV3FMVklsQlZiT0NXVmdteGJIT0pTRk1kbG9lQm52SHM1dXpPc1BHdElfanZ4NUdpMVA2NzRfak1hZFQ?oc=5", "published": "2026-12-07 09:23", "author": "", "views": null, "likes": null, "dislikes": null, "comments": null, "matched": "安全帽", "key": "news:CBMiT0FVX3lxTE9fY0Q1MzN5cjJ2SzMyYUFob0RpMFJoZms2ZVp0T3ZnS3E2VS1oQkxtalVMdlZTNDdtRk40OG41TkUtU1kxLVFmSDZHOUZMM1HSAVRBVV95cUxNWGxaS3Q3bV83dFE2VkdrWENHV3FMVklsQlZiT0NXVmdteGJIT0pTRk1kbG9lQm52SHM1dXpPc1BHdElfanZ4NUdpMVA2NzRfak1hZFQ"}, {"collected": "2026-12-08 05:10", "source": "新聞", "channel": "www.carnews.com", "title": "Honda「ADV125」於EICMA 2026發表！WMTC油耗47.6km/L、座墊下29L可收全罩安全帽、航程385km - CARNEWS", "url": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE0yVmxoNkdsZTNKa3NJbW9TUTQxM1NHcHNWWnBjcXFlR29OeUI2eEdwOXNzUU5vRklFZjhGVGpueWgzYl8tSy1BQ2xmSXlleDJvckFB?oc=5", "published": "2026-12-07 06:02", "author": "", "views": null, "likes": null, "dislikes": null, "comments": null, "matched": "安全帽、全罩", "key": "news:CBMiU0FVX3lxTE0yVmxoNkdsZTNKa3NJbW9TUTQxM1NHcHNWWnBjcXFlR29OeUI2eEdwOXNzUU5vRklFZjhGVGpueWgzYl8tSy1BQ2xmSXlleDJvckFB"}, {"collected": "2026-12-08 05:10", "source": "新聞", "channel": "三立新聞", "title": "偷安全帽！留紙條「by怪盜雞徳」　他怒噴：誰家死小孩？", "url": "https://news.google.com/rss/articles/CBMiR0FVX3lxTE5QTWFEdFJMVFpfeHhCNTUwb0I5QTQ1cEh6ZnJtcm1HSURJYVlPZWNCcDVyLXJZbE1QeXNTek9QTUFMUy1PS0hV0gFLQVVfeXFMT3hRbGF0YWFzamt1V0VDTHpTQlNQMnd5ZTFkS2pOM1RFZ01pbG51eG1vQXg3clVGSE5UbnhBQXlpVHlJS0VjSGM3LXNn?oc=5", "published": "2026-12-06 20:56", "author": "", "views": null, "likes": null, "dislikes": null, "comments": null, "matched": "安全帽", "key": "news:CBMiR0FVX3lxTE5QTWFEdFJMVFpfeHhCNTUwb0I5QTQ1cEh6ZnJtcm1HSURJYVlPZWNCcDVyLXJZbE1QeXNTek9QTUFMUy1PS0hV0gFLQVVfeXFMT3hRbGF0YWFzamt1V0VDTHpTQlNQMnd5ZTFkS2pOM1RFZ01pbG51eG1vQXg3clVGSE5UbnhBQXlpVHlJS0VjSGM3LXNn"}, {"collected": "2026-12-08 05:10", "source": "新聞", "channel": "台視全球資訊網", "title": "安全帽店遭怪風灌入破壞 鋼架倒.逾百安全帽損", "url": "https://news.google.com/rss/articles/CBMifEFVX3lxTFBkb3AxM1pvWGM2TkhmdGZEdnJiamhLcXdlRmhua2xuaHA5d3otRVBXaFdvdkhNNWYtRVNMQUZmX3h1TEVIVTRiSkF6aU1GY0Z6SGZxUExROW9za2NKSGhvQUJzRzdzN0RBVE5vbmtRNDlIdWRIUWNES3E4ZV8?oc=5", "published": "2026-12-06 04:33", "author": "", "views": null, "likes": null, "dislikes": null, "comments": null, "matched": "安全帽", "key": "news:CBMifEFVX3lxTFBkb3AxM1pvWGM2TkhmdGZEdnJiamhLcXdlRmhua2xuaHA5d3otRVBXaFdvdkhNNWYtRVNMQUZmX3h1TEVIVTRiSkF6aU1GY0Z6SGZxUExROW9za2NKSGhvQUJzRzdzN0RBVE5vbmtRNDlIdWRIUWNES3E4ZV8"}, {"collected": "2026-12-08 05:10", "source": "新聞", "channel": "台視全球資訊網", "title": "國慶連假小琉球湧人潮！ 「巨型安全帽」宣導交安【最新快訊】", "url": "https://news.google.com/rss/articles/CBMifEFVX3lxTE5FSUhIVFFNcEh4VDhlNTBxZnVnUTBJZlc0a0lXTEMzZ005aHVUby1zekpmdlFRdmF5dlRNLXVEN2hnS255OXczelFEZ2xqZFpXOGtDdHljRHdfUzB0bWRQNW1IT2wyU3Nfc3huNTBjQW1KcmZnLXVzR0EwX1o?oc=5", "published": "2026-12-05 13:34", "author": "", "views": null, "likes": null, "dislikes": null, "comments": null, "matched": "安全帽", "key": "news:CBMifEFVX3lxTE5FSUhIVFFNcEh4VDhlNTBxZnVnUTBJZlc0a0lXTEMzZ005aHVUby1zekpmdlFRdmF5dlRNLXVEN2hnS255OXczelFEZ2xqZFpXOGtDdHljRHdfUzB0bWRQNW1IT2wyU3Nfc3huNTBjQW1KcmZnLXVzR0EwX1o"}, {"collected": "2026-12-08 05:10", "source": "新聞", "channel": "風傳媒", "title": "機車族不用再淋雨！台灣駕艙機車交車時間曝，免戴安全帽/路權駕照/ 電動三輪車停車規定", "url": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE9HbWhNbC1sejNLdHlpTFh6akdqdVhFYWUwZlczaUpZdWEtdHFrX1ZnT0dKS21RbHZ0VmNnc202MWpNbUhBTGJNUWN2X1JMbUN1?oc=5", "published": "2026-12-05 12:55", "author": "", "views": null, "likes": null, "dislikes": null, "comments": null, "matched": "安全帽", "key": "news:CBMiUEFVX3lxTE9HbWhNbC1sejNLdHlpTFh6akdqdVhFYWUwZlczaUpZdWEtdHFrX1ZnT0dKS21RbHZ0VmNnc202MWpNbUhBTGJNUWN2X1JMbUN1"}, {"collected": "2026-12-08 05:10", "source": "新聞", "channel": "台視全球資訊網", "title": "女騎士未戴安全帽蛇行 女駕駛按喇叭示警遭攔", "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTFBreGhHUUtGRzh1Tjd1YnlxT0tBOWRlWV9Oa3RPeXNtbG9FeU1iMEpUVWp1UVI4cW81YW5aY1RFOG93a1VoNkZCMWxZYzlINlRidV93YjFvNlRTUTNZU3o2NGtXU0dVRUluM1NYazF1U2ZkWjkx?oc=5", "published": "2026-12-05 09:21", "author": "", "views": null, "likes": null, "dislikes": null, "comments": null, "matched": "安全帽", "key": "news:CBMidEFVX3lxTFBreGhHUUtGRzh1Tjd1YnlxT0tBOWRlWV9Oa3RPeXNtbG9FeU1iMEpUVWp1UVI4cW81YW5aY1RFOG93a1VoNkZCMWxZYzlINlRidV93YjFvNlRTUTNZU3o2NGtXU0dVRUluM1NYazF1U2ZkWjkx"}, {"collected": "2026-12-08 05:10", "source": "新聞", "channel": "www.carnews.com", "title": "5款復古全罩安全帽比較！WINS「Bullet」37,400日圓（約新台幣7,854元）起為最低價，並取得MFJ公認 - CARNEWS", "url": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE95SUZpZnRLRGVCS3VXVjdCV0FOZlhlMTVJbGNKRXM4TExvbDB5WGNQM1ZqUGxDQlJzMkJaeDJmSnVzbDh2Nlpxd1hBMjAzTDhHN3lv?oc=5", "published": "2026-12-05 00:41", "author": "", "views": null, "likes": null, "dislikes": null, "comments": null, "matched": "安全帽、全罩", "key": "news:CBMiU0FVX3lxTE95SUZpZnRLRGVCS3VXVjdCV0FOZlhlMTVJbGNKRXM4TExvbDB5WGNQM1ZqUGxDQlJzMkJaeDJmSnVzbDh2Nlpxd1hBMjAzTDhHN3lv"}, {"collected": "2026-12-08 05:10", "source": "新聞", "channel": "三立新聞", "title": "安全帽飛走釀禍！騎士「回頭望」直撞電線桿　乘客傷重不治", "url": "https://news.google.com/rss/articles/CBMiR0FVX3lxTE1iSDNkVWJmYlBPVFIwYmUxX21hUnVwNHFndHFsXzNhRUNqM0MxaElNY0VVR0xFeS1XZEFCSGZxeEgwYjlFQ3BR0gFLQVVfeXFMTThHY1QxeFdFYWprdEJpUmktbldyRHNRUjhBdEFjRk1HbFpIbWlfY25KY0txVGlSSThUOXdsVnhWOHdfZDF4QWhLT0Jr?oc=5", "published": "2026-12-04 10:24", "author": "", "views": null, "likes": null, "dislikes": null, "comments": null, "matched": "安全帽", "key": "news:CBMiR0FVX3lxTE1iSDNkVWJmYlBPVFIwYmUxX21hUnVwNHFndHFsXzNhRUNqM0MxaElNY0VVR0xFeS1XZEFCSGZxeEgwYjlFQ3BR0gFLQVVfeXFMTThHY1QxeFdFYWprdEJpUmktbldyRHNRUjhBdEFjRk1HbFpIbWlfY25KY0txVGlSSThUOXdsVnhWOHdfZDF4QWhLT0Jr"}, {"collected": "2026-12-08 05:10", "source": "新聞", "channel": "三立新聞", "title": "戴安全帽「少一動作」　他害女騎士摔車骨折", "url": "https://news.google.com/rss/articles/CBMiR0FVX3lxTE9EZjRyY0xydWU2WVhnT3A4bU9aMmRxa3VLOTMtVVFjaVZVRGZYZ05vVWVEanZBSHZmanNGZlZBM0I1Zm02TzU40gFLQVVfeXFMT1RQVUhLSERKOHZwLXdJZzZ0UURwcVB3V3RwZ0RGSFotWHpVelRqYlRraWZaTThJejhDaTRmQkpQdGp4TEQxVUhDWUVj?oc=5", "published": "2026-12-04 07:06", "author": "", "views": null, "likes": null, "dislikes": null, "comments": null, "matched": "安全帽", "key": "news:CBMiR0FVX3lxTE9EZjRyY0xydWU2WVhnT3A4bU9aMmRxa3VLOTMtVVFjaVZVRGZYZ05vVWVEanZBSHZmanNGZlZBM0I1Zm02TzU40gFLQVVfeXFMT1RQVUhLSERKOHZwLXdJZzZ0UURwcVB3V3RwZ0RGSFotWHpVelRqYlRraWZaTThJejhDaTRmQkpQdGp4TEQxVUhDWUVj"}, {"collected": "2026-12-08 05:10", "source": "新聞", "channel": "報新聞 Mega News", "title": "四維夜市安全帽不翼而飛 寶桑派出所搜尋草叢尋回", "url": "https://news.google.com/rss/articles/CBMi5wJBVV95cUxPV2ZEMFpfTW5xR3k2UjBuTGM0RDdGUFMzWUlXMTJ3Q3VKYkhTVGpuTzczWHhET0FMSGxzQklvemhTYXVZUUdZeHpUTHBkV2F3MFJWemVjMVdONUkxaHc3R3NFT1pKei1LbFZvZlRKanFOcGhYR0ROZUNGQW5NYW4wUGU2NzZlYzY4Yzc1Z20yd3B6YVl3eHR4a3Z0QUZDOVhDNVlvaElJRTRYcHVCVlJDbXhnNUxUSEE2VHFXNXEwNGlqZE5OZUFNWG5seWxBMHNvRlZVcXdOQWhnS0ZXRndTV1o2X3RadDc4TzdfbDIzZG1JN19zM3l3WGc1enZGTTRpRTA4S1YyU3RSQ0hDN1RmdzFGYWhJN09RYUJIOW9jNDVkOG9kbkZfOE5mYUVBRTMwOUZOVXQ4dFVHT09SNFpjV3FRYXpNc1pTa2Z6MWVsTmZzWlJ1NG5PazRrQ0xGNEJnLTZwTFEwQQ?oc=5", "published": "2026-12-03 14:36", "author": "", "views": null, "likes": null, "dislikes": null, "comments": null, "matched": "安全帽", "key": "news:CBMi5wJBVV95cUxPV2ZEMFpfTW5xR3k2UjBuTGM0RDdGUFMzWUlXMTJ3Q3VKYkhTVGpuTzczWHhET0FMSGxzQklvemhTYXVZUUdZeHpUTHBkV2F3MFJWemVjMVdONUkxaHc3R3NFT1pKei1LbFZvZlRKanFOcGhYR0ROZUNGQW5NYW4wUGU2NzZlYzY4Yzc1Z20yd3B6YVl3eHR4a3Z0QUZDOVhDNVlvaElJRTRYcHVCVlJDbXhnNUxUSEE2VHFXNXEwNGlqZE5OZUFNWG5seWxBMHNvRlZVcXdOQWhnS0ZXRndTV1o2X3RadDc4TzdfbDIzZG1JN19zM3l3WGc1enZGTTRpRTA4S1YyU3RSQ0hDN1RmdzFGYWhJN09RYUJIOW9jNDVkOG9kbkZfOE5mYUVBRTMwOUZOVXQ4dFVHT09SNFpjV3FRYXpNc1pTa2Z6MWVsTmZzWlJ1NG5PazRrQ0xGNEJnLTZwTFEwQQ"}, {"collected": "2026-12-08 05:10", "source": "新聞", "channel": "蕃新聞", "title": "臺東寶桑警積極搜尋成功尋回安全帽", "url": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE1kNlpsMENwOHFoZlRibGRhdHViTEJidV9LV096VjdDUXhONDlzSjRZb28taXdvRzlnTTdRMDJ5TzFYYURoS3VobmY0a0owZGRwbkE?oc=5", "published": "2026-12-03 13:14", "author": "", "views": null, "likes": null, "dislikes": null, "comments": null, "matched": "安全帽", "key": "news:CBMiUkFVX3lxTE1kNlpsMENwOHFoZlRibGRhdHViTEJidV9LV096VjdDUXhONDlzSjRZb28taXdvRzlnTTdRMDJ5TzFYYURoS3VobmY0a0owZGRwbkE"}, {"collected": "2026-12-08 05:10", "source": "新聞", "channel": "三立新聞", "title": "無照騎車還違規三貼！彰化爸載10歲、11歲兒沒戴安全帽　撞車4人掛彩", "url": "https://news.google.com/rss/articles/CBMiSEFVX3lxTE9uQUVqMWJDeS1nanhtbXlDTG5MNzdneTFYWDR3Z0NfSEE4ak03TlF3YTBoemJDQzFaREZueDhwTHFIMXhtMXlMbdIBTEFVX3lxTE1temUzWW15X3BfeEwycEE0a2Y1NEFiQ04yWm0tSDJuWkJOcXhvbGxqdkttcFN4aUZhTkNpNEtUY3dLNUFFbkpKLVd4el8?oc=5", "published": "2026-12-02 11:51", "author": "", "views": null, "likes": null, "dislikes": null, "comments": null, "matched": "安全帽", "key": "news:CBMiSEFVX3lxTE9uQUVqMWJDeS1nanhtbXlDTG5MNzdneTFYWDR3Z0NfSEE4ak03TlF3YTBoemJDQzFaREZueDhwTHFIMXhtMXlMbdIBTEFVX3lxTE1temUzWW15X3BfeEwycEE0a2Y1NEFiQ04yWm0tSDJuWkJOcXhvbGxqdkttcFN4aUZhTkNpNEtUY3dLNUFFbkpKLVd4el8"}, {"collected": "2026-12-08 05:10", "source": "新聞", "channel": "SiCAR 愛車酷", "title": "Honda Motorcycle 12月購車優惠登場！指定重機0頭款0利率送SHOEI 安全帽，車主增換購再享萬元禮遇", "url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxNQ013YWdYcWh3a3YtYzFPTUtlM2NUQlhJNmkxSVFTU3Q2RW1zOVJXajZ5WGduUTlQZWNmV1Z0STFKbzM0M3p5clNUUHBBcHpTTlJvcHplMzkxV3FybTg3MjlhUzlNVG1JanhZTUE0UHF4aEQyZTRTaHZKMlZNZW82aURaYklTTW5Uck5wcFBB?oc=5", "published": "2026-12-02 11:29", "author": "", "views": null, "likes": null, "dislikes": null, "comments": null, "matched": "安全帽、SHOEI", "key": "news:CBMijgFBVV95cUxNQ013YWdYcWh3a3YtYzFPTUtlM2NUQlhJNmkxSVFTU3Q2RW1zOVJXajZ5WGduUTlQZWNmV1Z0STFKbzM0M3p5clNUUHBBcHpTTlJvcHplMzkxV3FybTg3MjlhUzlNVG1JanhZTUE0UHF4aEQyZTRTaHZKMlZNZW82aURaYklTTW5Uck5wcFBB"}, {"collected": "2026-12-08 05:10", "source": "新聞", "channel": "蕃新聞", "title": "逛完四維夜市安全帽不見了 寶桑所員警研判強風吹落 草叢中順利尋回", "url": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE4yVkhFeTlkcWdJU3JXVk9oaE9Bel9YQnV1TndESEUweWtqbTVxcHVKWHF0ZGRIaG8yM0tHbk5RR0pjNnV2X3FSMGUteFRRUUZpZmc?oc=5", "published": "2026-12-02 10:20", "author": "", "views": null, "likes": null, "dislikes": null, "comments": null, "matched": "安全帽", "key": "news:CBMiUkFVX3lxTE4yVkhFeTlkcWdJU3JXVk9oaE9Bel9YQnV1TndESEUweWtqbTVxcHVKWHF0ZGRIaG8yM0tHbk5RR0pjNnV2X3FSMGUteFRRUUZpZmc"}, {"collected": "2026-12-08 05:10", "source": "新聞", "channel": "CMoney", "title": "父無照載2子「三貼」未戴安全帽彰化大埔路擦撞全噴飛送醫- 股市爆料同學會", "url": "https://news.google.com/rss/articles/CBMiWEFVX3lxTFByZHVRaVBpLTBQWmxPVWtSb1NmZU5oNm8wYVNqRXJzY1U3c2xBb3NKdDNfMWdLWHRMX0NTZzktdXEzcmJieDNXbFZwVFNhTXFIdFV3WUcwOU0?oc=5", "published": "2026-12-02 09:20", "author": "", "views": null, "likes": null, "dislikes": null, "comments": null, "matched": "安全帽", "key": "news:CBMiWEFVX3lxTFByZHVRaVBpLTBQWmxPVWtSb1NmZU5oNm8wYVNqRXJzY1U3c2xBb3NKdDNfMWdLWHRMX0NTZzktdXEzcmJieDNXbFZwVFNhTXFIdFV3WUcwOU0"}, {"collected": "2026-12-08 05:10", "source": "新聞", "channel": "自由時報", "title": "父無照載2子「三貼」未戴安全帽 彰化大埔路擦撞全噴飛送醫", "url": "https://news.google.com/rss/articles/CBMiaEFVX3lxTFBQajRFZDBTMGtjVXE1NnpVcnpEblBOU0N1b3NzSVZFM3dfU0k0TXg3aURDQzg2QTNIVTM1RHNKSmh2Z3U1Q0d4VkpwaG9XLVZiQXRyTVBPb0hKajRwTkxxaV9qSXkwOXo30gFuQVVfeXFMUEw2QzlsWjl6bzhtUi1JTmhLLVdwS2s0V3RabVNnR2NvdXJ6LXRlc3pZTzJfQVpYY2V3NjJLY2ZyWTZOa1hHQ0dRMzZVZDFYT282al83OVFhcVhyWGVxME1WUDR4ZjhnaHlOZ2VzalE?oc=5", "published": "2026-12-02 09:12", "author": "", "views": null, "likes": null, "dislikes": null, "comments": null, "matched": "安全帽", "key": "news:CBMiaEFVX3lxTFBQajRFZDBTMGtjVXE1NnpVcnpEblBOU0N1b3NzSVZFM3dfU0k0TXg3aURDQzg2QTNIVTM1RHNKSmh2Z3U1Q0d4VkpwaG9XLVZiQXRyTVBPb0hKajRwTkxxaV9qSXkwOXo30gFuQVVfeXFMUEw2QzlsWjl6bzhtUi1JTmhLLVdwS2s0V3RabVNnR2NvdXJ6LXRlc3pZTzJfQVpYY2V3NjJLY2ZyWTZOa1hHQ0dRMzZVZDFYT282al83OVFhcVhyWGVxME1WUDR4ZjhnaHlOZ2VzalE"}, {"collected": "2026-12-08 05:17", "source": "新聞", "channel": "LINE TODAY", "title": "討論牆 | 伊朗女性機車考照解禁 安全帽下仍須戴頭巾", "url": "https://news.google.com/rss/articles/CBMiZEFVX3lxTFA0LVJRb3R5VXZGenB3WVdTZ2c5UFgwbXNuVUlJOFllcTJVVDE4b0x5SWl3T3pDMV9jN1ZOVnFVWDdNeVlfREFJNGdIYTJSNngwQVdXaXFId0l0aVNCY2lyTk8xMXY?oc=5", "published": "2026-12-07 18:26", "author": "", "views": null, "likes": null, "dislikes": null, "comments": null, "matched": "安全帽", "key": "news:CBMiZEFVX3lxTFA0LVJRb3R5VXZGenB3WVdTZ2c5UFgwbXNuVUlJOFllcTJVVDE4b0x5SWl3T3pDMV9jN1ZOVnFVWDdNeVlfREFJNGdIYTJSNngwQVdXaXFId0l0aVNCY2lyTk8xMXY"}, {"collected": "2026-12-08 05:17", "source": "新聞", "channel": "CMoney", "title": "父無照載2子「三貼」未戴安全帽彰化大埔路擦撞全噴飛送醫- 股市爆料同學會", "url": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE1NSGpHSHZFY2EyR1cwNjY2eHJra3V5aG13Z0pKMFljUkU2bnA1aDBTSnZQVUN4S3FyZEpKSUE3Z0RscEw5ZXBhQUxocHdjbkZlSEZ3UUVlU0Q?oc=5", "published": "2026-12-02 09:19", "author": "", "views": null, "likes": null, "dislikes": null, "comments": null, "matched": "安全帽", "key": "news:CBMiWEFVX3lxTE1NSGpHSHZFY2EyR1cwNjY2eHJra3V5aG13Z0pKMFljUkU2bnA1aDBTSnZQVUN4S3FyZEpKSUE3Z0RscEw5ZXBhQUxocHdjbkZlSEZ3UUVlU0Q"}, {"collected": "2026-12-08 05:42", "source": "YouTube", "channel": "微笑事務所 Smile Office", "title": "你的頭塞不進安全帽嗎？法國設計出後開式全罩安全帽，免下巴扣帶輕鬆穿脫不卡眼鏡🏍️", "url": "https://www.youtube.com/watch?v=yCXQVJfaeZo", "published": "2026-12-03 18:00", "author": "微笑事務所 Smile Office", "views": 359793, "likes": 3218, "dislikes": null, "comments": 152, "matched": "安全帽、全罩", "key": "yt:yCXQVJfaeZo"}, {"collected": "2026-12-08 05:42", "source": "YouTube", "channel": "陪沈團", "title": "農會開箱 許願國際巨星來代言！", "url": "https://www.youtube.com/watch?v=w1Xy01sQwHA", "published": "2026-12-07 20:20", "author": "陪沈團", "views": 60296, "likes": 807, "dislikes": null, "comments": 98, "matched": "帽款", "key": "yt:w1Xy01sQwHA"}, {"collected": "2026-12-08 05:42", "source": "YouTube", "channel": "三角龍電動車(總部)x工廠直營x台灣總代理  (全台連鎖_保固維修_免費試騎)", "title": "三角龍獨家「神盾」機車可放置全罩安全帽大空間✅免駕照機車✅14歲合法駕駛✅低車高+大車廂 #機車 #代步車 #三角龍電動車#大空間", "url": "https://www.youtube.com/watch?v=Zi0jDKwm0ow", "published": "2026-12-06 23:19", "author": "三角龍電動車(總部)x工廠直營x台灣總代理  (全台連鎖_保固維修_免費試騎)", "views": 1652, "likes": 6, "dislikes": null, "comments": 2, "matched": "安全帽、全罩", "key": "yt:Zi0jDKwm0ow"}, {"collected": "2026-12-08 05:42", "source": "YouTube", "channel": "安信騎士", "title": "MT 雷神4 又有新彩繪啦~ 別是山中琉聖火焰和選手03 改版的款式 相當有誠意 #安信騎士 #mthelmet #雷神4 #全罩 #thunder4sv #安全帽", "url": "https://www.youtube.com/watch?v=dx5gwRHKe9g", "published": "2026-12-03 17:08", "author": "安信騎士", "views": 1445, "likes": 18, "dislikes": null, "comments": 2, "matched": "安全帽、全罩", "key": "yt:dx5gwRHKe9g"}, {"collected": "2026-12-08 05:42", "source": "YouTube", "channel": "北極熊騎士館", "title": "ASTONE RT6 ZB3 可掀式安全帽 可樂帽 【北極熊騎士館】", "url": "https://www.youtube.com/watch?v=Z_w-N9mUmtc", "published": "2026-12-02 19:33", "author": "北極熊騎士館", "views": 1415, "likes": 15, "dislikes": null, "comments": 0, "matched": "安全帽、可樂帽、ASTONE", "key": "yt:Z_w-N9mUmtc"}, {"collected": "2026-12-08 05:42", "source": "YouTube", "channel": "三角龍電動車(總部)x工廠直營x台灣總代理  (全台連鎖_保固維修_免費試騎)", "title": "「神盾」免駕照機車❤️✔️14歲合法駕駛✔️大車廂空間（可放全罩安全帽） #機車 #代步車 #空間", "url": "https://www.youtube.com/watch?v=2sBbaNUJrCw", "published": "2026-12-02 21:48", "author": "三角龍電動車(總部)x工廠直營x台灣總代理  (全台連鎖_保固維修_免費試騎)", "views": 1260, "likes": 12, "dislikes": null, "comments": 0, "matched": "安全帽、全罩", "key": "yt:2sBbaNUJrCw"}, {"collected": "2026-12-08 05:42", "source": "YouTube", "channel": "商策研究室", "title": "超耐用機車雨衣🔥熟男開箱✨", "url": "https://www.youtube.com/watch?v=dUpT9LQoMCs", "published": "2026-12-01 21:33", "author": "商策研究室", "views": 881, "likes": 4, "dislikes": null, "comments": 0, "matched": "機車雨衣、雨衣", "key": "yt:dUpT9LQoMCs"}, {"collected": "2026-12-08 05:42", "source": "YouTube", "channel": "Dr.Wilds荒野醫生", "title": "12/2 帶全罩安全帽喝咖啡實測 #drwilds荒野醫生  品牌日誌", "url": "https://www.youtube.com/watch?v=OSauiFCjg-E", "published": "2026-12-02 21:34", "author": "Dr.Wilds荒野醫生", "views": 600, "likes": 4, "dislikes": null, "comments": 0, "matched": "安全帽、全罩", "key": "yt:OSauiFCjg-E"}, {"collected": "2026-12-08 05:42", "source": "YouTube", "channel": "nectere", "title": "兩件式雨衣（上衣＋雨褲／多尺寸可選）", "url": "https://www.youtube.com/watch?v=NWUdudgBaO4", "published": "2026-12-07 21:00", "author": "nectere", "views": 465, "likes": 1, "dislikes": null, "comments": 0, "matched": "機車雨衣、雨衣", "key": "yt:NWUdudgBaO4"}, {"collected": "2026-12-08 05:42", "source": "YouTube", "channel": "楊竣程", "title": "2026年 TMAX560+SHARK 頂規FIM2 RACING 全罩式安全帽(原廠管引擎聲浪就非常好聽)", "url": "https://www.youtube.com/watch?v=0Mg9nAB--5U", "published": "2026-12-02 07:06", "author": "楊竣程", "views": 177, "likes": 1, "dislikes": null, "comments": 0, "matched": "安全帽、全罩、SHARK", "key": "yt:0Mg9nAB--5U"}, {"collected": "2026-12-08 05:42", "source": "YouTube", "channel": "J2J文創安全帽廠", "title": "​走心開箱款：每張感謝卡都有滿滿誠意！12/6 限量 20 名搶名額 #j2j騎行日常", "url": "https://www.youtube.com/watch?v=7Iumy6YqyMI", "published": "2026-12-02 00:36", "author": "J2J文創安全帽廠", "views": 155, "likes": 0, "dislikes": null, "comments": 0, "matched": "安全帽", "key": "yt:7Iumy6YqyMI"}, {"collected": "2026-12-08 05:42", "source": "YouTube", "channel": "欸哎戲劇社", "title": "先驗貨！督察喝下第一口後…｜阿嬤號：宇宙夜市走私團 EP01", "url": "https://www.youtube.com/watch?v=lW1LSxQXZng", "published": "2026-12-01 18:15", "author": "欸哎戲劇社", "views": 26, "likes": 0, "dislikes": null, "comments": 0, "matched": "安全帽、全罩", "key": "yt:lW1LSxQXZng"}, {"collected": "2026-12-08 05:42", "source": "YouTube", "channel": "KUO CHIN (果沁整合行銷有限公司)", "title": "「安全帽、手套、騎士服、車靴，一個袋子全部帶走！」", "url": "https://www.youtube.com/watch?v=XSMw-r7sGtk", "published": "2026-12-01 17:16", "author": "KUO CHIN (果沁整合行銷有限公司)", "views": 13, "likes": 0, "dislikes": null, "comments": 0, "matched": "安全帽、車靴", "key": "yt:XSMw-r7sGtk"}, {"collected": "2026-12-08 05:42", "source": "YouTube", "channel": "高雄好房推薦", "title": "新買的漫威英雄-死侍聯名全罩式安全帽EVO，快過年了趕緊換一個新的（我有六頂了哈哈哈🤣），紅色大發利市❤️", "url": "https://www.youtube.com/watch?v=ZJJEIG7JJ8g", "published": "2026-12-04 18:12", "author": "高雄好房推薦", "views": 9, "likes": 1, "dislikes": null, "comments": 0, "matched": "安全帽、全罩", "key": "yt:ZJJEIG7JJ8g"}, {"collected": "2026-12-08 05:42", "source": "YouTube", "channel": "Ryan TV 萊恩TV", "title": "【Ryan TV】 開箱 西班牙 LS2 FF812 KID NEXT LEVEL 兒童全罩式安全帽", "url": "https://www.youtube.com/watch?v=iUmBFhDsGUg", "published": "2026-12-05 23:42", "author": "Ryan TV 萊恩TV", "views": 6, "likes": 1, "dislikes": null, "comments": null, "matched": "安全帽、全罩、LS2", "key": "yt:iUmBFhDsGUg"}, {"collected": "2026-12-08 05:42", "source": "YouTube", "channel": "高雄好房推薦", "title": "新買的漫威英雄-死侍聯名全罩式安全帽EVO，快過年了趕緊換一個新的（我有六頂了哈哈哈🤣），紅色大發利市❤️", "url": "https://www.youtube.com/watch?v=eXoc_XRQa5U", "published": "2026-12-04 18:09", "author": "高雄好房推薦", "views": 6, "likes": 1, "dislikes": null, "comments": 0, "matched": "安全帽、全罩", "key": "yt:eXoc_XRQa5U"}, {"collected": "2026-12-08 05:42", "source": "YouTube", "channel": "愛買朵朵", "title": "雨天騎車不再狼狽？秒懂 KARAKORAM 側開雨衣的神奇魅力！", "url": "https://www.youtube.com/watch?v=ADyeV3WBOq4", "published": "2026-12-07 16:35", "author": "愛買朵朵", "views": 0, "likes": 0, "dislikes": null, "comments": 1, "matched": "機車雨衣、雨衣", "key": "yt:ADyeV3WBOq4"}, {"collected": "2026-12-08 05:42", "source": "YouTube", "channel": "好物雷達", "title": "雨天騎車不再狼狽？秒穿神器報到！", "url": "https://www.youtube.com/watch?v=dNhq8BdNR4Q", "published": "2026-12-07 16:33", "author": "好物雷達", "views": 0, "likes": 0, "dislikes": null, "comments": 1, "matched": "機車雨衣、雨衣", "key": "yt:dNhq8BdNR4Q"}, {"collected": "2026-12-08 05:42", "source": "YouTube", "channel": "Ganbarich_生活好物", "title": "一件式雨衣推薦｜一件式雨衣，側邊拉鍊整條拉開，從頭上一套、拉鍊拉上就出門。 #Shorts", "url": "https://www.youtube.com/watch?v=NDHCZum-ibI", "published": "2026-12-02 13:01", "author": "Ganbarich_生活好物", "views": 0, "likes": 0, "dislikes": null, "comments": 0, "matched": "機車雨衣、雨衣", "key": "yt:NDHCZum-ibI"}];
+const SOURCES = ['全部', 'YouTube', 'PTT', '新聞'];
+const state = { src: '全部', period: '7', sort: 'auto', q: '' };
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => n == null ? '–' : n >= 10000 ? (n / 10000).toFixed(n >= 100000 ? 0 : 1) + ' 萬' : n.toLocaleString('zh-TW');
+const toDate = s => new Date(String(s).replace(' ', 'T') + ':00+08:00');
+const latest = ITEMS.reduce((m, i) => i.collected > m ? i.collected : m, '');
+const now = Date.now();
+
+ITEMS.forEach(i => {
+  i.t = toDate(i.published).getTime();
+  i.heat = i.source === 'YouTube' ? (i.views || 0) : i.source === 'PTT' ? (i.comments || 0) : 0;
+  i.hay = (i.title + ' ' + i.channel + ' ' + i.author + ' ' + i.matched).toLowerCase();
+});
+
+function ago(t) {
+  const d = Math.floor((now - t) / 86400000);
+  if (d <= 0) { const h = Math.max(1, Math.floor((now - t) / 3600000)); return h + ' 小時前'; }
+  return d + ' 天前';
+}
+
+function inPeriod(i) {
+  if (state.period === 'all') return true;
+  if (state.period === 'latest') return i.collected === latest;
+  return now - i.t <= Number(state.period) * 86400000;
+}
+
+function filtered() {
+  const q = state.q.trim().toLowerCase();
+  return ITEMS.filter(i => inPeriod(i) && (!q || i.hay.includes(q)));
+}
+
+function renderTabs(list) {
+  $('src').innerHTML = SOURCES.map(s => {
+    const n = s === '全部' ? list.length : list.filter(i => i.source === s).length;
+    return `<button type="button" data-s="${s}" class="${s === state.src ? 'on' : ''}">${s}<span class="n">${n}</span></button>`;
+  }).join('');
+}
+
+function pushClass(n) { return n >= 50 ? 'hot' : n >= 10 ? 'warm' : 'mild'; }
+
+function card(i) {
+  const isNew = i.collected === latest ? '<span class="new">NEW</span>' : '';
+  const kw = i.matched ? `<div class="kw">${i.matched.split('、').slice(0, 4).map(k => `<i>${esc(k)}</i>`).join('')}</div>` : '';
+  const when = `${esc(i.published.slice(5))}（${ago(i.t)}）`;
+  let media = '', stats = '';
+  if (i.source === 'YouTube') {
+    const id = i.key.replace(/^yt:/, '');
+    media = `<div class="thumb"><img loading="lazy" src="https://i.ytimg.com/vi/${encodeURIComponent(id)}/mqdefault.jpg" alt=""><span class="play">▶ YouTube</span></div>`;
+    stats = `<div class="stats"><span>觀看 <b>${fmt(i.views)}</b></span><span>讚 <b>${fmt(i.likes)}</b></span><span>留言 <b>${fmt(i.comments)}</b></span></div>`;
+  } else if (i.source === 'PTT') {
+    stats = `<div class="stats"><span>推 <b class="push ${pushClass(i.likes || 0)}">${fmt(i.likes)}</b></span><span>噓 <b>${fmt(i.dislikes)}</b></span><span>推文 <b>${fmt(i.comments)}</b></span></div>`;
+  }
+  const chan = i.source === 'PTT' ? `${esc(i.channel)} 板・${esc(i.author)}` : esc(i.channel);
+  return `<a class="card" href="${esc(i.url)}" rel="noopener">${media}
+    <div class="body">
+      <div class="row"><span class="tag ${esc(i.source)}">${esc(i.source)}</span>${isNew}<span>${chan}</span></div>
+      <div class="title">${esc(i.title)}</div>
+      <div class="row">${when}</div>
+      ${kw}${stats}
+    </div></a>`;
+}
+
+function render() {
+  const list = filtered();
+  renderTabs(list);
+  const shown = list.filter(i => state.src === '全部' || i.source === state.src);
+  const byHeat = state.sort === 'heat' || (state.sort === 'auto' && (state.src === 'YouTube' || state.src === 'PTT'));
+  shown.sort((a, b) => byHeat ? (b.heat - a.heat) || (b.t - a.t) : b.t - a.t);
+  $('grid').innerHTML = shown.map(card).join('');
+  $('empty').hidden = shown.length > 0;
+}
+
+$('sub').textContent = latest ? `最後收錄 ${latest}・累計 ${ITEMS.length} 筆` : '尚無資料';
+$('src').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  state.src = b.dataset.s; render();
+});
+$('period').addEventListener('change', e => { state.period = e.target.value; render(); });
+$('sort').addEventListener('change', e => { state.sort = e.target.value; render(); });
+$('q').addEventListener('input', e => { state.q = e.target.value; render(); });
+render();
+</script>
+</body>
+</html>
