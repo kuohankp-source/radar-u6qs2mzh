@@ -22,6 +22,7 @@
     }
   }
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   body { margin: 0; background: var(--bg); color: var(--text);
     font: 15px/1.55 -apple-system, "Segoe UI", "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
   a { color: inherit; text-decoration: none; }
@@ -66,6 +67,22 @@
   .push { font-weight: 700; font-variant-numeric: tabular-nums; }
   .push.hot { color: var(--push-hot); } .push.warm { color: var(--push-warm); } .push.mild { color: var(--push-mild); }
   .empty { text-align: center; color: var(--muted); padding: 60px 0; }
+  .views { margin-left: auto; }
+  .adsnote { color: var(--muted); font-size: 13px; margin: 0 0 14px; line-height: 1.7; }
+  .adgroup h2 { font-size: 15px; margin: 18px 0 10px; color: var(--muted); font-weight: 600; }
+  .adgrid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+  .adcard { background: var(--card); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow);
+    padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+  .adcard .name { font-weight: 600; font-size: 15px; }
+  .adcard .memo { font-size: 12px; color: var(--muted); }
+  .btns { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn { font-size: 13px; padding: 5px 12px; border-radius: 999px; border: 1px solid var(--line);
+    background: var(--chip); color: var(--text); white-space: nowrap; }
+  .btn.meta { background: #1877f2; border-color: #1877f2; color: #fff; }
+  .btn.google { background: #fff; color: #1f1f1f; border-color: #dadce0; }
+  .btn.off { color: var(--muted); background: transparent; border-style: dashed; }
+  .btn:hover { filter: brightness(1.08); }
+  @media (max-width: 640px) { .adgrid { grid-template-columns: 1fr; } .views { margin-left: 0; } }
   footer { color: var(--muted); font-size: 12px; padding: 0 0 32px; line-height: 1.7; }
   @media (max-width: 640px) {
     .grid { grid-template-columns: 1fr; gap: 10px; }
@@ -86,8 +103,12 @@
     <div class="top">
       <h1>🪖 安全帽社群雷達</h1>
       <span class="sub" id="sub"></span>
+      <div class="seg views" id="views">
+        <button type="button" data-v="feed" class="on">社群熱門</button>
+        <button type="button" data-v="ads">同業廣告</button>
+      </div>
     </div>
-    <div class="controls">
+    <div class="controls" id="feedControls">
       <div class="seg" id="src"></div>
       <select id="period" aria-label="時間範圍">
         <option value="latest">最新一批收錄</option>
@@ -105,11 +126,17 @@
   </div>
 </header>
 <main class="wrap">
-  <div class="grid" id="grid"></div>
-  <div class="empty" id="empty" hidden>這個條件下沒有資料</div>
+  <section id="feed">
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="empty" hidden>這個條件下沒有資料</div>
+  </section>
+  <section id="ads" hidden>
+    <p class="adsnote" id="adsnote"></p>
+    <div id="adsList"></div>
+  </section>
 </main>
 <footer class="wrap">
-  網頁產生時間：<span id="built">2026-12-08 06:17</span>。資料來源：YouTube Data API、PTT、Google 新聞。標題、發文時間與互動數皆為來源原始資料，未經 AI 產生或改寫；互動數為收錄當下的數字。
+  網頁產生時間：<span id="built">2026-12-08 06:39</span>。資料來源：YouTube Data API、PTT、Google 新聞。標題、發文時間與互動數皆為來源原始資料，未經 AI 產生或改寫；互動數為收錄當下的數字。
   「自動」排序：YouTube 依觀看數、PTT 依推文數、新聞與全部依發布時間。
 </footer>
 
@@ -188,6 +215,47 @@ function render() {
   $('grid').innerHTML = shown.map(card).join('');
   $('empty').hidden = shown.length > 0;
 }
+
+const COMP = {"checked": "2026-12-08", "note": "fb_page_id 取自 Meta 廣告檔案庫的廣告主頁面；google_ar 取自 Google 廣告透明度中心。查不到時留空。", "groups": ["台中／中部實體店", "其他地區實體店", "網拍／線上", "品牌／總代理"], "items": [{"name": "硬邦邦安全帽專賣店", "group": "台中／中部實體店", "fb_page_id": "156475567553770", "fb_handle": "", "google_ar": ""}, {"name": "鼎泰安全帽", "group": "台中／中部實體店", "fb_page_id": "100109481673918", "fb_handle": "dingtaihelmet", "google_ar": ""}, {"name": "速度概念人身部品旗艦店（彰化）", "group": "台中／中部實體店", "fb_page_id": "103327089305953", "fb_handle": "speedchanghua", "google_ar": ""}, {"name": "摩托幫（台中）", "group": "台中／中部實體店", "fb_page_id": "", "fb_handle": "", "google_ar": "", "fb_keyword": "摩托幫", "memo": "廣告檔案庫查不到對應粉專，改用關鍵字搜尋"}, {"name": "帽牧屋 騎士部品 安全帽 日本代購", "group": "台中／中部實體店", "fb_page_id": "314141132401413", "fb_handle": "boumaki", "google_ar": ""}, {"name": "東大騎士裝備館 嘉義林森店", "group": "其他地區實體店", "fb_page_id": "598378006699643", "fb_handle": "", "google_ar": ""}, {"name": "GD Rider 佳德騎士俱樂部", "group": "其他地區實體店", "fb_page_id": "251155448586295", "fb_handle": "GDRIDERshop", "google_ar": "AR01940806832419241985", "memo": "Google 廣告主為「佳德騎士有限公司」，名稱推測為同一家"}, {"name": "帽多多安全帽", "group": "網拍／線上", "fb_page_id": "102070425070383", "fb_handle": "MaoDuoDuoHelmet", "google_ar": "AR16476571570635014145"}, {"name": "Moto Higher 摩托海爾—安全帽部品專賣店", "group": "網拍／線上", "fb_page_id": "2301147893301299", "fb_handle": "MotoHigherSAFEhelmet", "google_ar": ""}, {"name": "Children工作室", "group": "網拍／線上", "fb_page_id": "666878363466737", "fb_handle": "children.taiwan", "google_ar": ""}, {"name": "Astone Helmets", "group": "品牌／總代理", "fb_page_id": "1487414314849688", "fb_handle": "astonehelmetsofficiel", "google_ar": ""}, {"name": "Astone Retro", "group": "品牌／總代理", "fb_page_id": "103196052582503", "fb_handle": "", "google_ar": ""}, {"name": "AGV Taiwan 總代理－迪世亞", "group": "品牌／總代理", "fb_page_id": "769133779898023", "fb_handle": "AGV.Taiwan", "google_ar": ""}, {"name": "Sena 台灣－重機騎士藍牙通訊", "group": "品牌／總代理", "fb_page_id": "521970984551038", "fb_handle": "twsena", "google_ar": ""}, {"name": "O'Neal Taiwan", "group": "品牌／總代理", "fb_page_id": "722500634274865", "fb_handle": "", "google_ar": ""}]};
+
+function renderAds() {
+  const q = s => encodeURIComponent(s);
+  const meta = c => c.fb_page_id
+    ? `https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=TW&search_type=page&media_type=all&view_all_page_id=${q(c.fb_page_id)}`
+    : `https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=TW&search_type=keyword_unordered&media_type=all&q=${q(c.fb_keyword || c.name)}`;
+  $('adsnote').textContent = `點按鈕會開啟官方的廣告查詢頁面，看該同業「目前正在投放」的廣告（文案、圖片／影片、開始日期）。看不到預算與成效。`
+    + `廣告主頁面於 ${COMP.checked || ''} 查詢建立；Google 標示「查無」表示當時在 Google 廣告透明度中心找不到該廣告主。`;
+  const groups = COMP.groups || [...new Set(COMP.items.map(c => c.group))];
+  $('adsList').innerHTML = groups.map(g => {
+    const list = COMP.items.filter(c => c.group === g);
+    if (!list.length) return '';
+    return `<div class="adgroup"><h2>${esc(g)}</h2><div class="adgrid">${list.map(c => `
+      <div class="adcard">
+        <div class="name">${esc(c.name)}</div>
+        ${c.memo ? `<div class="memo">${esc(c.memo)}</div>` : ''}
+        <div class="btns">
+          <a class="btn meta" href="${esc(meta(c))}" rel="noopener">FB／IG 廣告${c.fb_page_id ? '' : '（關鍵字）'}</a>
+          ${c.google_ar
+            ? `<a class="btn google" href="https://adstransparency.google.com/advertiser/${esc(q(c.google_ar))}?region=TW" rel="noopener">Google 廣告</a>`
+            : `<a class="btn off" href="https://adstransparency.google.com/?region=TW" rel="noopener" title="${esc(COMP.checked || '')} 查無此廣告主，可點開自行搜尋">Google 查無</a>`}
+          ${c.fb_handle ? `<a class="btn" href="https://www.facebook.com/${esc(q(c.fb_handle))}" rel="noopener">粉專</a>` : ''}
+        </div>
+      </div>`).join('')}</div></div>`;
+  }).join('');
+}
+
+function setView(v) {
+  const ads = v === 'ads';
+  $('feed').hidden = ads; $('feedControls').hidden = ads; $('ads').hidden = !ads;
+  document.querySelectorAll('#views button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  if (ads) renderAds();
+}
+$('views').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  setView(b.dataset.v);
+  try { history.replaceState(null, '', b.dataset.v === 'ads' ? '#ads' : '#'); } catch (_) {}
+});
+if (location.hash === '#ads') setView('ads');
 
 $('sub').textContent = latest ? `最後收錄 ${latest}・累計 ${ITEMS.length} 筆` : '尚無資料';
 $('src').addEventListener('click', e => {
